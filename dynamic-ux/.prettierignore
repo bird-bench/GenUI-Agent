@@ -1,0 +1,7 @@
+.github/acl/
+.github/compliance/
+.github/ISSUE_TEMPLATE/
+.github/policies/
+
+packages/show-dont-tell/prompts/
+packages/spark-ux/

@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "tsBuildInfoFile": "./tmp/tsconfig.app.tsbuildinfo",
+        "moduleResolution": "bundler",
+        "noEmit": true
+    },
+    "include": ["src"]
+}

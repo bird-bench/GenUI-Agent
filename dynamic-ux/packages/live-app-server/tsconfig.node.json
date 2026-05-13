@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "tsBuildInfoFile": "./tmp/tsconfig.node.tsbuildinfo",
+        "moduleResolution": "bundler",
+        "noEmit": true
+    },
+    "include": ["vite.config.ts"]
+}

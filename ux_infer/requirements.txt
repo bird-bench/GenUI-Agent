@@ -1,0 +1,13 @@
+# API & networking
+requests>=2.32
+openai>=1.50
+aiofiles>=25.0
+websockets>=15.0
+
+# Browser automation
+playwright>=1.50
+
+# Utilities
+tqdm>=4.60
+numpy>=2.0
+pandas>=2.0
