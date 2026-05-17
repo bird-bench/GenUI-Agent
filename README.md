@@ -2,6 +2,10 @@
 
 A complete pipeline for training and evaluating AI agents on interactive UI/UX tasks. The system covers supervised fine-tuning (SFT), reinforcement learning (GRPO), end-to-end evaluation, and a dynamic UI rendering engine.
 
+![GenUI-Agent architecture and workflow](assets/main_figure.png)
+
+**Figure 1.** Top: Overview of the GenUI-Agent architecture. GenUI-Agent consists of a Tool Agent for tool reasoning and execution, and a GUI Agent for generating clarification UIs and collecting structured feedback. Bottom: The unfolded three-stage GenUI-Agent workflow. The Tool Agent first explores candidate records and missing slots, the GUI-Coder generates a clarification UI, and the Tool Agent uses the resulting structured feedback to execute final actions.
+
 ## Project Structure
 
 ```
