@@ -1,48 +1,41 @@
 {
-    "name": "@msr-cambridge-uk/dynamic-ux-util",
-    "version": "1.2.0",
-    "license": "MIT",
-    "exports": {
-        "./package.json": "./package.json",
-        "./*": {
-            "types": "./lib/*.d.ts",
-            "default": "./lib/*.js"
-        }
-    },
-    "scripts": {
-        "clean": "rimraf lib",
-        "build": "tsc -p tsconfig.json"
-    },
-    "nx": {
-        "targets": {
-            "build": {
-                "outputs": [
-                    "{projectRoot}/lib"
-                ]
-            }
-        }
-    },
-    "devDependencies": {
-        "@mui/icons-material": "^7.0.2",
-        "@mui/material": "^7.0.2",
-        "@types/node": "^20.14.8",
-        "rimraf": "^6.0.1",
-        "typescript": "^5.8.3"
-    },
-    "dependencies": {
-        "fastest-levenshtein": "^1.0.16",
-        "react": ">=18.0.0"
-    },
-    "peerDependencies": {
-        "@mui/icons-material": ">=7.0.0",
-        "@mui/material": ">=7.0.0"
-    },
-    "peerDependenciesMeta": {
-        "@mui/icons-material": {
-            "optional": true
-        },
-        "@mui/material": {
-            "optional": true
-        }
+  "name": "@local/dynamic-ux-util",
+  "version": "1.2.0",
+  "license": "MIT",
+  "exports": {
+    "./package.json": "./package.json",
+    "./*": {
+      "types": "./lib/*.d.ts",
+      "default": "./lib/*.js"
     }
+  },
+  "scripts": {
+    "clean": "rimraf lib",
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@mui/icons-material": "^7.0.2",
+    "@mui/material": "^7.0.2",
+    "@types/node": "^20.14.8",
+    "@types/react": "^19.1.2",
+    "react-dom": "^19.1.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "fastest-levenshtein": "^1.0.16",
+    "react": ">=18.0.0"
+  },
+  "peerDependencies": {
+    "@mui/icons-material": ">=7.0.0",
+    "@mui/material": ">=7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@mui/icons-material": {
+      "optional": true
+    },
+    "@mui/material": {
+      "optional": true
+    }
+  }
 }

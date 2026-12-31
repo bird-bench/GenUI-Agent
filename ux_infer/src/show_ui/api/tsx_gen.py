@@ -9,7 +9,7 @@ from tqdm import tqdm
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import partial
-from utils.cloud_api import call_model, Models
+from utils.model_client import call_model
 
 
 def wrap_up_tsx_gen_prompt(data, prompt_template):
@@ -63,20 +63,11 @@ def extract_typescript(response):
     result = {}
     print(response)
     
-    # Extract typescript code using regex for ```typescript blocks
-    typescript_pattern = r'```tsx\s*(.*?)\s*```'
-    typescript_match = re.search(typescript_pattern, response, re.DOTALL)
-    if typescript_match:
-        result['typescript'] = typescript_match.group(1).strip()
-    else:
-        # Fallback: look for any code blocks
-        code_pattern = r'```\s*(.*?)\s*```'
-        code_match = re.search(code_pattern, response, re.DOTALL)
-        if code_match:
-            result['typescript'] = code_match.group(1).strip()
-        else:
-            result['typescript'] = ''
-    
+    match = re.search(r"```(?:tsx|typescript|ts)\s*\n(.*?)```", response, re.DOTALL | re.IGNORECASE)
+    if match is None:
+        match = re.search(r"```\s*\n(.*?)```", response, re.DOTALL)
+    result['typescript'] = match.group(1).strip() if match else ''
+
     print(f"Extracted typescript: {result['typescript'][:200]}..." if len(result['typescript']) > 200 else f"Extracted typescript: {result['typescript']}")
     return result
 
@@ -120,7 +111,7 @@ def process_single_line_return(data, idx, model, prompt_template, max_retries):
 
     while retry_count < max_extraction_retries:
         try:
-            response = call_model(model=model, prompt_content=prompt_string, max_retries=max_retries)
+            response = call_model(model=model, prompt_content=prompt_string, max_retries=max_retries, role="code")
             print(f"response: {response}")
 
             # Extract typescript from response
@@ -153,7 +144,7 @@ def process_single_line_return(data, idx, model, prompt_template, max_retries):
 
 def load_and_infer_from_jsonl_parallel(prompt_path, result_path, model, prompt_template, max_retries=10, num_threads=128):
     """
-    Load prompts from a .jsonl file, get responses using TRAPI.
+    Load prompts from a .jsonl file, get responses using the configured model endpoint.
 
     Collects all results, sorts by index, then writes in order.
     This ensures output matches input order.
@@ -233,8 +224,8 @@ def load_and_infer_from_jsonl_parallel(prompt_path, result_path, model, prompt_t
 
   
 def inference():  
-    parser = argparse.ArgumentParser(description='Call TRAPI with specified parameters and configurations for TSX generation.')  
-    parser.add_argument('--model', type=str, required=True, choices=list(Models.__members__.keys()), help='Model name to use for the API call.')  
+    parser = argparse.ArgumentParser(description='Call the configured model endpoint for TSX generation.')  
+    parser.add_argument('--model', type=str, required=True, help='Model name to use for the API call.')  
     parser.add_argument('--prompt_path', type=str, required=True, help='Path to the input .jsonl file containing prompts.')  
     parser.add_argument('--result_path', type=str, required=True, help='Path where the output .jsonl file with results will be saved.')  
     parser.add_argument('--num_threads', type=int, default=5, help='Number of threads for parallel processing')
@@ -254,10 +245,9 @@ def inference():
     # Import the prompt template for generation_mui
     from prompt.system_prompt_api import generation_mui as prompt_template
     
-    # Convert string model name to Models enum
-    model = Models[args.model]
+    model = args.model
     
-    print(f"Using model: {model.name}")
+    print(f"Using model: {model}")
     print(f"Number of threads: {args.num_threads}")
     print(f"Input file: {args.prompt_path}")
     print(f"Output file: {args.result_path}")

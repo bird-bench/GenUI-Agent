@@ -1,4 +1,4 @@
-import { addMuiIconsMaterialPackage, addMuiMaterialPackage, PackageProvider } from "@msr-cambridge-uk/dynamic-guest";
+import { addMuiIconsMaterialPackage, addMuiMaterialPackage, PackageProvider } from "@local/dynamic-guest";
 
 export const packageProvider = new PackageProvider();
 
@@ -10,7 +10,6 @@ packageProvider.addPackage("react", () => import("react"));
 packageProvider.addPackage("react-dom", () => import("react-dom"));
 packageProvider.addPackage("use-immer", () => import("use-immer"));
 packageProvider.addPackage("zustand", () => import("zustand"));
-packageProvider.addPackage("@msr-cambridge-uk/spark-ux", () => import("@msr-cambridge-uk/spark-ux"));
 packageProvider.addPackage("recharts", () => import("recharts"));
 
 export const packageDependencies = {

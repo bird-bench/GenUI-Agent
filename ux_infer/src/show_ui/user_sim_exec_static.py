@@ -5,7 +5,7 @@ User Simulation Executor with Static Components
 Processes JSONL data containing TypeScript React components and playwright functions,
 renders the components, executes playwright interactions, and captures post-interaction screenshots.
 
-Based on tsx_renderer.py but extended with playwright execution capabilities from playwright_runner.py.
+Executes user interactions in isolated browser contexts.
 """
 
 import asyncio
@@ -423,7 +423,6 @@ class UserSimulationExecutor:
         Returns:
             Tuple of (success, interaction_json, error_log)
         """
-        # 2024-12-19: Added detailed error logging to diagnose 19/20 task failures
         error_log = None
         interaction_json = None
 
@@ -454,12 +453,10 @@ class UserSimulationExecutor:
             if "interact_with_page" in global_vars:
                 print(f"[{entry_id}] ▶️  Executing interact_with_page...")
 
-                # 2024-12-19: Added detailed exception handling with traceback
                 try:
                     await global_vars["interact_with_page"](page)
                     print(f"[{entry_id}] Playwright function executed successfully")
                 except Exception as playwright_error:
-                    # 2024-12-19: Capture detailed error information
                     import traceback
                     error_traceback = traceback.format_exc()
 
@@ -478,7 +475,6 @@ class UserSimulationExecutor:
                     # Return failure immediately
                     return False, None, error_log
 
-                # 2024-12-19: Check page state before reading localStorage
                 print(f"[{entry_id}] 📦 Checking page state...")
                 try:
                     page_url = page.url
@@ -489,7 +485,6 @@ class UserSimulationExecutor:
                 # Capture interaction data from localStorage
                 print(f"[{entry_id}] 💾 Reading localStorage.userState...")
                 try:
-                    # 2024-12-19: First check if localStorage is accessible
                     try:
                         all_storage = await page.evaluate("() => JSON.stringify(localStorage)")
                         print(f"[{entry_id}] 🗂️  All localStorage keys: {all_storage[:200]}...")
@@ -509,12 +504,10 @@ class UserSimulationExecutor:
                         )
                         print(f"[{entry_id}] 📝 interaction_json keys: {list(parsed_interaction.keys())}")
                     else:
-                        # 2024-12-19: This is a failure condition - log as warning
                         print(f"[{entry_id}] ⚠️  WARNING: No userState found in localStorage!")
                         print(f"[{entry_id}] ⚠️  This means submitData() was not called or failed")
                         interaction_json = None
 
-                        # 2024-12-19: Add warning to error_log
                         error_log = {
                             "stage": "interaction_capture",
                             "error_type": "MissingUserState",
@@ -534,7 +527,6 @@ class UserSimulationExecutor:
                     print(f"[{entry_id}] ❌ Invalid interaction JSON: {e}")
                     interaction_json = None
                 except Exception as e:
-                    # 2024-12-19: Enhanced error logging
                     import traceback
                     error_log = {
                         "stage": "interaction_capture",
@@ -546,7 +538,6 @@ class UserSimulationExecutor:
                     print(f"[{entry_id}] ❌ Traceback:\n{traceback.format_exc()}")
                     interaction_json = None
 
-                # 2024-12-19: Log final status clearly
                 if interaction_json:
                     print(f"[{entry_id}] 🎉 SUCCESS: Playwright execution completed with interaction_json")
                 else:
@@ -554,7 +545,6 @@ class UserSimulationExecutor:
 
                 return True, interaction_json, error_log
             else:
-                # 2024-12-19: Enhanced error message
                 error_log = {
                     "stage": "playwright_execution",
                     "error_type": "FunctionNotFound",
@@ -569,7 +559,6 @@ class UserSimulationExecutor:
                 return False, None, error_log
 
         except Exception as e:
-            # 2024-12-19: Enhanced top-level exception handling with full traceback
             import traceback
             error_traceback = traceback.format_exc()
 
@@ -949,7 +938,6 @@ class UserSimulationExecutor:
             else:
                 # Update processing status for failed execution
                 entry["processing_status"] = "failed"
-                # 2024-12-19: Write error_log to entry for debugging
                 if error_log:
                     entry["error"] = error_log
                 processor.failure("Execution failed")

@@ -5,7 +5,7 @@ import {
     RuntimeError,
     TranspileError,
     TypescriptGuest,
-} from "@msr-cambridge-uk/dynamic-guest";
+} from "@local/dynamic-guest";
 import { packageProvider } from "../packages";
 
 const apiCode = `
@@ -25,8 +25,8 @@ export function RemoteAppHost() {
         const urlParams = new URLSearchParams(window.location.search);
         const guid = urlParams.get('guid');
         if (!guid) {
-            console.warn('No GUID found in URL parameters. Using default GUID.');
-            return 'default-client';
+            console.warn('No GUID in URL; creating a unique client GUID.');
+            return crypto.randomUUID();
         }
         return guid;
     }, []);
@@ -146,8 +146,7 @@ export function RemoteAppHost() {
     const onError = React.useCallback(
         (error: Error | null) => {
             if (error instanceof RuntimeError || error instanceof TranspileError) {
-                console.error("Asking LLM to fix error:", error);
-                //setQueryInput({ prompt: `Fix this error:\n\n${formatError(error)}`, lastAppCode: appCode });
+                console.error("Component error:", error);
             } else if (error) {
                 console.error("Unhandled error:", error);
             }

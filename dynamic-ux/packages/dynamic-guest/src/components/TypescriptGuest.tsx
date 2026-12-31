@@ -9,7 +9,7 @@ import {
     useAsyncEffect,
 } from "../common/hooks";
 import { PackageProvider } from "../typescript/packageProvider";
-import { ensureErrorInstance } from "@msr-cambridge-uk/dynamic-ux-util/error";
+import { ensureErrorInstance } from "@local/dynamic-ux-util/error";
 import { TranspileAbortedError, TranspileError } from "../error/classes";
 import { JavascriptGuest } from "./JavascriptGuest";
 import { TranspileDiagnostic, TranspileErrorSource } from "../error/types";
@@ -45,9 +45,7 @@ reactPackageProvider.addPackage("react", () => import("react"));
  * - `getElement`: a function that returns a child element to render, presumably derived from a project export
  *
  * To give the TS code access to third-party packages besides `react`, pass in a `packageProvider` prop.
- *
- * See [README.md](https://github.com/msr-cambridge-uk/dynamic-ux/blob/main/packages/dynamic-guest/README.md) for
- * more documentation and examples.
+
  */
 export const TypescriptGuest: React.FunctionComponent<TypescriptGuestProps> = React.memo(function TypescriptGuest(
     props: TypescriptGuestProps,

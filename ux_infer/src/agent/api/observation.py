@@ -9,7 +9,7 @@ import json
 from tqdm import tqdm
 import traceback
 import inspect
-from typing import Dict, Any, List, Union
+from typing import Dict, Any, List, Union, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed  
 
 def load_domain_database(database_path):
@@ -93,7 +93,7 @@ def execute_tool(action_json, query_tools, user_data, sample_db):
             'List': List,
             'Any': Any,
             'Union': Union,
-            'Optional': lambda x: x,  # Simple Optional handling
+            'Optional': Optional,
             'dict': dict,
             'list': list,
         }
@@ -112,24 +112,16 @@ def execute_tool(action_json, query_tools, user_data, sample_db):
             sig = inspect.signature(tool_class.invoke)
             param_names = list(sig.parameters.keys())
             
-            # Build arguments based on parameter order
-            args = []
-            for param_name in param_names:
+            # Preserve defaults and reject missing required arguments.
+            kwargs = {}
+            for param_name, param in sig.parameters.items():
                 if param_name in ['db', 'dbs', 'data', 'database']:
-                    args.append(sample_db)
+                    kwargs[param_name] = sample_db
                 elif param_name in parameters:
-                    args.append(parameters[param_name])
-                else:
-                    # For missing parameters, try to provide reasonable defaults
-                    param = sig.parameters[param_name]
-                    if param.default != inspect.Parameter.empty:
-                        # Use default value if available
-                        continue
-                    else:
-                        # For required parameters without defaults, try empty string
-                        args.append("")
-            
-            result = tool_class.invoke(*args)
+                    kwargs[param_name] = parameters[param_name]
+                elif param.default is inspect.Parameter.empty:
+                    raise ValueError(f"Missing required argument: {param_name}")
+            result = tool_class.invoke(**kwargs)
             print(f"Tool {tool_name} executed successfully, result type: {type(result)}")
             return [result] if not isinstance(result, list) else [result]
         else:
@@ -319,7 +311,7 @@ def main():
     parser.add_argument('--input_path', type=str, required=True, help='Path to the input .jsonl file with thought action results.')
     parser.add_argument('--result_path', type=str, required=True, help='Path where the output .jsonl file with observations will be saved.')
     parser.add_argument('--domain_database', type=str, 
-                       default="/path/to/data/databases/domain_database.jsonl",
+                       required=True,
                        help='Path to the domain database JSONL file')
     parser.add_argument('--num_threads', type=int, default=5, help='Number of threads for parallel processing')
     parser.add_argument('--restart', action='store_true', help='Delete existing output file and start fresh')

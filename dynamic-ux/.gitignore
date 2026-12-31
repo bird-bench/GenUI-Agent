@@ -13,17 +13,10 @@ lib-client/
 lib-server/
 dist/
 tmp/
-packages/spark-ux/lib-context/
-!packages/spark-ux/src/lib/
 
 .nx/cache
 .nx/workspace-data
 vite.config.*.timestamp*
 
-substrate.json
-msalTokenCache.json
-
 .env
 .env.*
-
-.amrg

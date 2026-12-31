@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
-import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { dynamicGuest } from "@msr-cambridge-uk/dynamic-guest/vite";
+import { dynamicGuest } from "@local/dynamic-guest/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -15,7 +14,6 @@ export default defineConfig({
     },
     plugins: [
         react(),
-        tailwindcss(),
         dynamicGuest({ currentDir: __dirname }),
     ],
 });

@@ -1,85 +1,75 @@
 {
-    "name": "@msr-cambridge-uk/dynamic-guest",
-    "version": "2.0.1",
-    "license": "MIT",
-    "exports": {
-        "./package.json": "./package.json",
-        ".": {
-            "types": "./lib-client/index.d.ts",
-            "default": "./lib-client/index.js"
-        },
-        "./middleware": {
-            "types": "./lib-server/server/middleware.d.ts",
-            "default": "./lib-server/server/middleware.js"
-        },
-        "./vite": {
-            "types": "./lib-server/server/vite.d.ts",
-            "default": "./lib-server/server/vite.js"
-        }
+  "name": "@local/dynamic-guest",
+  "version": "2.0.1",
+  "license": "MIT",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./lib-client/index.d.ts",
+      "default": "./lib-client/index.js"
     },
-    "scripts": {
-        "clean": "rimraf lib-client lib-server",
-        "build": "yarn build:client && yarn build:server",
-        "build:client": "tsc -p tsconfig.client.json",
-        "build:server": "tsc -p tsconfig.server.json",
-        "test-tsc-client": "node ./lib-server/server/test/client.js",
-        "test-tsc-server": "node ./lib-server/server/test/server.js"
+    "./middleware": {
+      "types": "./lib-server/server/middleware.d.ts",
+      "default": "./lib-server/server/middleware.js"
     },
-    "nx": {
-        "targets": {
-            "build": {
-                "outputs": [
-                    "{projectRoot}/lib-client",
-                    "{projectRoot}/lib-server"
-                ]
-            }
-        }
-    },
-    "devDependencies": {
-        "@mui/icons-material": "^7.0.2",
-        "@mui/material": "^7.0.2",
-        "@types/body-parser": "^1.19.6",
-        "@types/connect": "^3.4.38",
-        "@types/cors": "^2.8.17",
-        "@types/deep-equal": "^1.0.4",
-        "@types/error-stack-parser": "^2.0.2",
-        "@types/node": "^20.14.8",
-        "@types/react": "^19.1.2",
-        "connect": "^3.7.0",
-        "react": "^19.1.0",
-        "react-dom": "^19.1.0",
-        "rimraf": "^6.0.1",
-        "stackframe": "^1.3.4",
-        "typescript": "^5.8.3",
-        "vite": "^6.3.4"
-    },
-    "dependencies": {
-        "@msr-cambridge-uk/dynamic-ux-util": "workspace:*",
-        "body-parser": ">=1.20.0",
-        "connect": ">=3.0.0",
-        "cors": "^2.8.5",
-        "deep-equal": "^2.2.3",
-        "error-stack-parser": "^2.1.4",
-        "lru-cache": "^11.1.0",
-        "piscina": "^4.9.2",
-        "react": ">=18.0.0",
-        "source-map-js": "^1.2.1",
-        "typescript": ">=5.0.0"
-    },
-    "peerDependencies": {
-        "@mui/icons-material": ">=7.0.0",
-        "@mui/material": ">=7.0.0",
-        "vite": ">=6.3.4"
-    },
-    "peerDependenciesMeta": {
-        "@mui/icons-material": {
-            "optional": true
-        },
-        "@mui/material": {
-            "optional": true
-        },
-        "vite": {
-            "optional": true
-        }
+    "./vite": {
+      "types": "./lib-server/server/vite.d.ts",
+      "default": "./lib-server/server/vite.js"
     }
+  },
+  "scripts": {
+    "clean": "rimraf lib-client lib-server",
+    "build": "yarn build:client && yarn build:server",
+    "build:client": "tsc -p tsconfig.client.json",
+    "build:server": "tsc -p tsconfig.server.json",
+    "test-tsc-client": "node ./lib-server/server/test/client.js",
+    "test-tsc-server": "node ./lib-server/server/test/server.js"
+  },
+  "devDependencies": {
+    "@mui/icons-material": "^7.0.2",
+    "@mui/material": "^7.0.2",
+    "@types/body-parser": "^1.19.6",
+    "@types/connect": "^3.4.38",
+    "@types/cors": "^2.8.17",
+    "@types/deep-equal": "^1.0.4",
+    "@types/error-stack-parser": "^2.0.2",
+    "@types/node": "^20.14.8",
+    "@types/react": "^19.1.2",
+    "connect": "^3.7.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "rimraf": "^6.0.1",
+    "stackframe": "^1.3.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.4"
+  },
+  "dependencies": {
+    "@local/dynamic-ux-util": "workspace:*",
+    "body-parser": ">=1.20.0",
+    "connect": ">=3.0.0",
+    "cors": "^2.8.5",
+    "deep-equal": "^2.2.3",
+    "error-stack-parser": "^2.1.4",
+    "lru-cache": "^11.1.0",
+    "piscina": "^4.9.2",
+    "react": ">=18.0.0",
+    "source-map-js": "^1.2.1",
+    "typescript": ">=5.0.0"
+  },
+  "peerDependencies": {
+    "@mui/icons-material": ">=7.0.0",
+    "@mui/material": ">=7.0.0",
+    "vite": ">=6.3.4"
+  },
+  "peerDependenciesMeta": {
+    "@mui/icons-material": {
+      "optional": true
+    },
+    "@mui/material": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  }
 }
