@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Run GenUI-Harness on tasks and databases with the paper's evaluation settings.
+"""Run GenUI-Harness on UI-Tau Bench with the paper's evaluation settings.
 
 Each task runs three times by default. A run ends with the proposed terminal
-action; executing it and state exact-match scoring are not included here.
+action of each task; evaluate.py executes and scores it.
 """
 import argparse
 import json
@@ -11,41 +11,10 @@ from pathlib import Path
 import subprocess
 import sys
 
+from benchmark import DEFAULT_DATA, Benchmark, read_jsonl
 import config
 
 ROOT = Path(__file__).resolve().parent
-
-
-def read_rows(path):
-    with path.open(encoding="utf-8") as f:
-        rows = [json.loads(line) for line in f if line.strip()]
-    if not rows or not all(isinstance(row, dict) for row in rows):
-        raise ValueError(f"Expected nonempty JSONL objects: {path}")
-    return rows
-
-
-def validate_input(tasks, databases):
-    domains = {row.get("domain") for row in databases}
-    if None in domains or len(domains) != len(databases):
-        raise ValueError('Supply exactly one database object per named domain')
-    for i, row in enumerate(tasks):
-        for key in ("domain", "user_id", "user_task", "user_data", "query_tool",
-                    "action_tool_candidates", "original_action_tool_calling"):
-            if key not in row:
-                raise ValueError(f"Task {i}: missing {key}")
-        if row["domain"] not in domains:
-            raise ValueError(f"Task {i}: domain absent from supplied databases")
-        if not isinstance(row['query_tool'], list) or not all(
-            isinstance(t, dict) and all(k in t for k in ('name', 'tool_schema', 'tool_string'))
-            for t in row['query_tool']
-        ):
-            raise ValueError(f"Task {i}: invalid query_tool definitions")
-        if not isinstance(row['original_action_tool_calling'], dict) or not row['original_action_tool_calling'].get('tool_calling'):
-            raise ValueError(f"Task {i}: user simulation requires a private reference tool_calling")
-        if not isinstance(row['action_tool_candidates'], list) or not all(isinstance(t, dict) for t in row['action_tool_candidates']):
-            raise ValueError(f'Task {i}: invalid action_tool_candidates')
-        if row.get('agent_history') or row.get('terminate_flag'):
-            raise ValueError(f"Task {i}: supply a fresh task without a previous trajectory")
 
 
 def run_stage(script, **kwargs):
@@ -78,11 +47,12 @@ def parse_action(text, candidates):
 class Run:
     """One complete run. A task that fails a stage stops there and is recorded."""
 
-    def __init__(self, tasks, db, out, args):
-        self.tasks, self.db, self.out, self.args = tasks, db, out, args
+    def __init__(self, bench, out, args):
+        self.db, self.out, self.args = bench.database_path, out, args
+        self.tasks = [bench.stage_row(i) for i in range(len(bench.tasks))]
         self.failed = {}
         out.mkdir(parents=True)
-        self.save('input', [{**row, 'task_index': i} for i, row in enumerate(tasks)])
+        self.save('input', self.tasks)
 
     def save(self, name, rows):
         self.rows, self.current = rows, self.out / f'{name}.jsonl'
@@ -96,7 +66,7 @@ class Run:
         dest = self.out / f'{name}.jsonl'
         run_stage(script, **{k: dest if v is OUTPUT else self.current if v is INPUT else v
                              for k, v in kwargs.items()})
-        rows = sorted(read_rows(dest), key=lambda row: row['task_index'])
+        rows = sorted(read_jsonl(dest), key=lambda row: row['task_index'])
         if [r['task_index'] for r in rows] != [r['task_index'] for r in self.rows]:
             raise RuntimeError(f'Task set changed at {dest}; inspect the stage log')
         kept = [row for row in rows if ok(row)]
@@ -161,31 +131,29 @@ class Run:
                             proposed += 1
                         except (ValueError, TypeError, AttributeError):
                             status = 'invalid_terminal_action'
-                f.write(json.dumps({'task_index': i, 'domain': task['domain'], 'user_id': task['user_id'],
-                                    'status': status, 'action': action}, ensure_ascii=False) + '\n')
-        print(f'{path}: {proposed} of {len(self.tasks)} task(s) reached a terminal action. '
-              'Actions have not been executed or scored.')
+                f.write(json.dumps({'task_id': task['task_id'], 'status': status, 'action': action},
+                                   ensure_ascii=False) + '\n')
+        print(f'{path}: {proposed} of {len(self.tasks)} task(s) reached a terminal action')
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--tasks', type=Path, required=True)
-    p.add_argument('--databases', type=Path, required=True)
+    p.add_argument('--data', type=Path, default=DEFAULT_DATA, help='Directory with tasks, tools, and databases')
+    p.add_argument('--limit', type=int, help='Run only the first N tasks')
     p.add_argument('--output', type=Path, required=True, help='New or empty directory')
     p.add_argument('--tool-model', default=os.environ.get('TOOL_MODEL'))
     p.add_argument('--code-model', default=os.environ.get('CODE_MODEL'))
     p.add_argument('--user-model', default=os.environ.get('USER_MODEL', config.USER_MODEL))
     p.add_argument('--runs', type=int, default=config.RUNS, help='Complete runs per task (paper: 3)')
     p.add_argument('--threads', type=int, default=1)
-    p.add_argument('--check-inputs', action='store_true', help='Validate inputs without model or browser calls')
+    p.add_argument('--check-inputs', action='store_true', help='Load the data without model or browser calls')
     args = p.parse_args()
     try:
-        tasks = read_rows(args.tasks)
-        validate_input(tasks, read_rows(args.databases))
+        bench = Benchmark(args.data, args.limit)
         if args.threads < 1 or args.runs < 1:
             raise ValueError('--threads and --runs must be positive')
         if args.check_inputs:
-            print(f'Validated {len(tasks)} task(s); no model or browser calls made.')
+            print(f'Loaded {len(bench.tasks)} task(s); no model or browser calls made.')
             return
         for role in ('tool', 'code', 'user'):
             if not getattr(args, f'{role}_model'):
@@ -194,11 +162,11 @@ def main():
                 if not (os.environ.get(f'{role.upper()}_{suffix}') or os.environ.get(f'OPENAI_{suffix}')):
                     raise ValueError(f'Set {role.upper()}_{suffix} or OPENAI_{suffix}')
         if args.output.exists() and any(args.output.iterdir()):
-            raise ValueError('Output directory must be empty; use a new directory per run')
-    except (OSError, ValueError) as e:
-        p.error(str(e))
+            raise ValueError('Output directory must be empty; use a new one for each experiment')
+    except (OSError, KeyError, ValueError) as e:
+        p.error(repr(e))
     for k in range(1, args.runs + 1):
-        Run(tasks, args.databases.resolve(), args.output.resolve() / f'run_{k}', args).execute()
+        Run(bench, args.output.resolve() / f'run_{k}', args).execute()
 
 
 if __name__ == '__main__':
