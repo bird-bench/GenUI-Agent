@@ -103,7 +103,7 @@ def process_single_line_return(data, idx, model, prompt_template, max_retries):
 
     while retry_count < max_extraction_retries:
         try:
-            response = call_model(model=model, prompt_content=prompt_string, max_retries=max_retries, role="code", max_tokens=4096)
+            response = call_model(model=model, prompt_content=prompt_string, max_retries=max_retries, role="code")
             print(f"response: {response}")
 
             # Extract reflection from response

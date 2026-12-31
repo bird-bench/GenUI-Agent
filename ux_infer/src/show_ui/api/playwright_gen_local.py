@@ -77,7 +77,7 @@ def process_single_line_return(data, idx, model, prompt_template, max_retries):
             response = call_model(
                 model=model,
                 prompt_content=prompt_string,
-                max_retries=max_retries, role="user", max_tokens=12000
+                max_retries=max_retries, role="user"
             )
 
             extracted = extract_playwright_function(response)
