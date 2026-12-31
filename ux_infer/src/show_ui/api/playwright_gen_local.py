@@ -10,7 +10,7 @@ from tqdm import tqdm
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import partial
-from utils.cloud_api import call_model, Models
+from utils.model_client import call_model
 import threading
 import time
 
@@ -77,7 +77,7 @@ def process_single_line_return(data, idx, model, prompt_template, max_retries):
             response = call_model(
                 model=model,
                 prompt_content=prompt_string,
-                max_retries=max_retries
+                max_retries=max_retries, role="user", max_tokens=12000
             )
 
             extracted = extract_playwright_function(response)
@@ -226,15 +226,12 @@ def inference():
     from prompt.user_prompt_api import user_sim_gym as prompt_template
 
     # Convert model name
-    if args.model == "Llama-3.1-70B-Instruct" or args.model == "Qwen2.5-Coder-32B-Instruct" or args.model == "claude-sonnet-4" or args.model == "claude-4-5-haiku":
-        model = args.model
-    else:
-        model = Models[args.model]
+    model = args.model
 
     print("="*80)
     print("Playwright Generation: Ordered Output")
     print("="*80)
-    print(f"Model:        {model.name if isinstance(model, Models) else model}")
+    print(f"Model:        {model}")
     print(f"Threads:      {args.num_threads}")
     print(f"Input:        {args.prompt_path}")
     print(f"Output:       {args.result_path}")

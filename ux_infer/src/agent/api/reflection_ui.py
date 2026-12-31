@@ -9,7 +9,7 @@ from tqdm import tqdm
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import partial
-from utils.cloud_api import call_model, Models
+from utils.model_client import call_model
 
 
 def wrap_up_reasoning_for_ui_prompt(data, prompt_template):
@@ -103,7 +103,7 @@ def process_single_line_return(data, idx, model, prompt_template, max_retries):
 
     while retry_count < max_extraction_retries:
         try:
-            response = call_model(model=model, prompt_content=prompt_string, max_retries=max_retries)
+            response = call_model(model=model, prompt_content=prompt_string, max_retries=max_retries, role="code", max_tokens=4096)
             print(f"response: {response}")
 
             # Extract reflection from response
@@ -205,8 +205,8 @@ def load_and_infer_from_jsonl_parallel(prompt_path, result_path, model, prompt_t
 
   
 def inference():  
-    parser = argparse.ArgumentParser(description='Call TRAPI with specified parameters and configurations for reflection UI.')  
-    parser.add_argument('--model', type=str, required=True, choices=list(Models.__members__.keys()), help='Model name to use for the API call.')  
+    parser = argparse.ArgumentParser(description='Call the configured model endpoint for reflection UI.')  
+    parser.add_argument('--model', type=str, required=True, help='Model name to use for the API call.')  
     parser.add_argument('--prompt_path', type=str, required=True, help='Path to the input .jsonl file containing prompts.')  
     parser.add_argument('--result_path', type=str, required=True, help='Path where the output .jsonl file with results will be saved.')  
     parser.add_argument('--num_threads', type=int, default=5, help='Number of threads for parallel processing')
@@ -226,10 +226,9 @@ def inference():
     # Import the prompt template for reflection UI
     from prompt.system_prompt_api import reasoning_for_ui as prompt_template
     
-    # Convert string model name to Models enum
-    model = Models[args.model]
+    model = args.model
     
-    print(f"Using model: {model.name}")
+    print(f"Using model: {model}")
     print(f"Number of threads: {args.num_threads}")
     print(f"Input file: {args.prompt_path}")
     print(f"Output file: {args.result_path}")

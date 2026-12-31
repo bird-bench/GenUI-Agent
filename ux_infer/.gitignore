@@ -1,7 +1,0 @@
-__pycache__/
-*.pyc
-*.log
-output/
-.DS_Store
-*.egg-info/
-.claude/

@@ -10,7 +10,7 @@ from tqdm import tqdm
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import partial
-from utils.cloud_api import call_model, Models
+from utils.model_client import call_model
 from prompt.system_prompt_api import tool_thought_action, agent_body
 
 def generate_get_user_details_tool():
@@ -110,7 +110,7 @@ def clean_tool_parameters(tool):
 
 
 def wrap_up_thought_action_prompt(input_data, domain_db_path, db_type, show_action=True):
-    """Generate thought action prompt using templates from rollout.py."""
+    """Generate thought action prompt using templates from the shared prompt templates."""
     template = tool_thought_action
     agent_body_template = agent_body
     
@@ -148,7 +148,7 @@ def wrap_up_thought_action_prompt(input_data, domain_db_path, db_type, show_acti
         for tool in input_data["action_tool_candidates"]:
             tool_sets.append(str(tool))
     
-    # Add the fixed get_user_details tool from rollout.py
+    # Add the fixed get_user_details tool from the shared prompt templates
     get_user_details_tool, _ = generate_get_user_details_tool()
     tool_sets.append(str(get_user_details_tool))
     
@@ -170,7 +170,7 @@ def wrap_up_thought_action_prompt(input_data, domain_db_path, db_type, show_acti
         domain_db_str = "[{}...]"
     
     # Get user_db from input data
-    user_db = str(input_data.get('user_database', ''))
+    user_db = str(input_data.get('user_data', {}))
     
     # Handle agent history formatting
     if agent_history and step_num > 1:
@@ -321,7 +321,7 @@ def process_single_line_return(data, idx, model, domain_db_path, db_type, show_a
 
 def load_and_infer_from_jsonl_parallel(prompt_path, result_path, model, domain_db_path, db_type, show_action, max_retries=10, num_threads=5):
     """
-    Load prompts from a .jsonl file, get responses using TRAPI, and save the results immediately.
+    Load prompts from a .jsonl file, get responses using the configured model endpoint, and save the results immediately.
     Supports resuming from where it left off if the process is interrupted.
     """
 
@@ -399,8 +399,8 @@ def load_and_infer_from_jsonl_parallel(prompt_path, result_path, model, domain_d
 
   
 def inference():  
-    parser = argparse.ArgumentParser(description='Call TRAPI with specified parameters and configurations.')  
-    parser.add_argument('--model', type=str, required=True, choices=list(Models.__members__.keys()), help='Model name to use for the API call.')  
+    parser = argparse.ArgumentParser(description='Call the configured model endpoint.')  
+    parser.add_argument('--model', type=str, required=True, help='Model name to use for the API call.')  
     parser.add_argument('--prompt_path', type=str, required=True, help='Path to the input .jsonl file containing prompts.')  
     parser.add_argument('--result_path', type=str, required=True, help='Path where the output .jsonl file with results will be saved.')  
     parser.add_argument('--domain_db_path', type=str, required=True, help='Path to the domain database .jsonl file.')
@@ -420,10 +420,9 @@ def inference():
     # Create output directory if it doesn't exist
     os.makedirs(os.path.dirname(args.result_path), exist_ok=True)
     
-    # Convert string model name to Models enum
-    model = Models[args.model]
+    model = args.model
     
-    print(f"Using model: {model.name}")
+    print(f"Using model: {model}")
     print(f"Number of threads: {args.num_threads}")
     print(f"Input file: {args.prompt_path}")
     print(f"Output file: {args.result_path}")

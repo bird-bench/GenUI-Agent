@@ -1,37 +1,16 @@
 {
-    "name": "dynamic-ux",
-    "version": "1.0.0",
-    "license": "MIT",
-    "private": true,
-    "workspaces": [
-        "packages/*"
-    ],
-    "packageManager": "yarn@4.9.1",
-    "scripts": {
-        "clean": "yarn nx run-many -t clean",
-        "typecheck": "yarn nx run-many -t typecheck",
-        "build": "yarn nx run-many -t build",
-        "lint": "eslint",
-        "prettier:check": "prettier --check .",
-        "prettier:write": "prettier --write ."
-    },
-    "devDependencies": {
-        "@eslint/compat": "^1.2.8",
-        "@eslint/js": "^9.25.0",
-        "@nx/web": "20.8.1",
-        "eslint": "^9.25.0",
-        "eslint-config-prettier": "^10.1.2",
-        "eslint-plugin-import": "^2.31.0",
-        "eslint-plugin-react": "^7.37.5",
-        "eslint-plugin-react-hooks": "^5.2.0",
-        "eslint-plugin-react-refresh": "^0.4.19",
-        "globals": "^16.0.0",
-        "nx": "20.8.1",
-        "prettier": "^3.5.3",
-        "typescript": ">=5.0.0",
-        "typescript-eslint": "^8.30.1"
-    },
-    "resolutions": {
-        "refractor/prismjs": "^1.30.0"
-    }
+  "name": "dynamic-ux",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "packageManager": "yarn@4.9.1",
+  "scripts": {
+    "build": "yarn workspace @local/dynamic-ux-util build && yarn workspace @local/dynamic-guest build && yarn workspace live-app-server build"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
 }

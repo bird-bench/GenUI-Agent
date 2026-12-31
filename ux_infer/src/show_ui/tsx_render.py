@@ -5,7 +5,7 @@ TypeScript Component Renderer
 Processes JSONL data containing TypeScript React components, renders them using
 the existing WebSocket infrastructure, and captures screenshots.
 
-Based on the playwright_runner.py architecture but adapted for batch processing
+Batch rendering with isolated browser contexts
 of TypeScript components from JSONL data.
 """
 

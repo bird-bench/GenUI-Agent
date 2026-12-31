@@ -2,7 +2,7 @@ import React from "react";
 import { JavascriptGuestErrorBoundary } from "./JavascriptGuestErrorBoundary";
 import { useCallback, useMemo, useValueRef } from "../common/hooks";
 import { stackBottomSuffix } from "../stack/bottom";
-import { ensureErrorInstance } from "@msr-cambridge-uk/dynamic-ux-util/error";
+import { ensureErrorInstance } from "@local/dynamic-ux-util/error";
 import { RuntimeErrorSource } from "../error/types";
 import { RuntimeError } from "../error/classes";
 import { JavascriptRuntime } from "../typescript/runtime";

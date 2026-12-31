@@ -90,38 +90,6 @@ Observation:
 ========================= End of Step [[step_num]] =========================
 """
 
-task_execution_template = \
-"""from typing import Any, Dict, List, Union, Tuple
-
-[[tool_implement]]
-
-# Domain database:
-domain_database = [[domain_database]]
-def execute_tool_sequence(sequence: List[Dict[str, Any]], domain_database: Dict[str, Any]) -> List[Any]:
-    results = []
-    
-    for tool_call in sequence:
-        tool_name = tool_call["name"]
-        tool_type = tool_call["type"]
-        arguments = tool_call["argments"]
-        
-        # Import the tool class dynamically
-        tool_class = globals()[tool_name]
-        tool_instance = tool_class()
-        
-        # Execute the tool with domain database and arguments
-        result = tool_instance.invoke(domain_database, **arguments)
-        results.append(result)
-    
-    return results
-
-# Example usage:
-results = execute_tool_sequence(tool_sequence["sequence"], domain_database)"""
-
-
-# ========================== Reasoning =================================
-
-
 reasoning_for_ui = \
 """You are a helpful assistant who is helping user to complete a task.
 You need to finally perform tasks via action tools. You already gather information from domain database and user database for [[step_num]] steps.
@@ -136,7 +104,7 @@ So, you have to write a reflection:
 4. Wrap up all your thoughts and reflection about the current state into <think></think> tags. and fill your response into ```reflection...```.
 
 # Notice:
-- User even doesn't know their end goal, so you cannot generate any UIs that expects user to act for you such as listing all items that wants user to choose one directly, this may lead to wrong action since user may not be clear about goals. You need to elicit users' preferences and requirements.
+- The user knows their specific goal, but their initial request may omit required details. Present grounded options and collect the missing preferences and requirements.
 - User is not very knowledgeable about domains, and will be confused by direct data, they don't understand words directly from database, so you may consider reasoning, classifying, assuming (not too much since maybe wrong) and presenting easy-to-understand info or features in the UI for them to select and narrow down.
 - This UI is only to collect their information and preference of features, not to perform any actions directly. So you don't need to generate multi-page UIs or complex interactions.
 - You have to make sure you can perform the action tools with the returned json after user action to make him/her fully satisfied. 
@@ -161,68 +129,6 @@ Generate your reflection based on the above information and following Notice:"""
 
 # ========================== MUI Generation =================================
 
-generation_mui_reason = \
-"""# Role
-You are an AI assistant with expertise in performing actions for users as well as coding. In particular, you are a capable React and TypeScript programmer able to generate rich, dynamic, and interactive UIs.
-
-# Task
-You must generate a Material UI React component that can gather information from the user in-order to complete a task. Carefully consider the user task, the interaction history with the environment, and the additional information that the user must provide. You then need to generate a dynamic interactive UI using TypeScript, Material UI, and React so the user provide missing information required to complete the task.
-You only have this **one chance** to interact with user.
-
-# Notice
-- You are only allowed to use Material UI components or CSS styled HTML elements to generate the UI.
-- You must used a single file named `Component.tsx` that exports a component to de displayed, e.g. `export function Component() { … `.
-- No pictures or images are allowed, only interactive elements.
-- Layout should be nice-looking and user-friendly, with clear instructions and labels. You are encouraged to use diverse elements.
-- The component will be hosted within an existing application, so you must return a self-contained component as the result that can be imported and used. The background and position of the component will be controlled by the host.
-- The component must responsive layout as the screen dimensions are unknown, but assume an average of 1280x720.
-- You can select important data from the interaction history to display to make the user's task easier.
-- You can break down your implementation into multiple components, but you must only export a single function `Component`.
-
-# Gathering feedback from the user
-- You need to understand and select and use right data from the interaction history to generate the UI. Do not expect the user to provide all the data you need.
-- To save the user input you must call the `submitData` function which accepts a json object and sends it to the server. It has the interface:
-```typescript
-async function submitData(data: object): Promise<void>;
-```
-
-to use the function you must import it as
-```typescript
-import { submitData } from "./api"
-```
-
-# Example output
-Return your response as a single `tsx` codeblock such as:
-```tsx
-import React from "react";
-import { submitData } from "./api";
-// ... additional imports if needed
-
-const MyButton() {
-...
-}
-
-const MyField() {
-...
-}
-
-export function Component() {
-  return <>
-    <MyField/>
-    <MyButton/>
-  </>
-}
-```
-
-# User Task: [[task]]
-
-# Interaction History:
-[[agent_history]]
-
-# Reasoning:
-[[reasoning_for_ui]]
-Now, let me generate the code via the above reasoning and Notice:"""
-
 generation_mui = \
 """# Role
 You are an AI assistant with expertise in performing actions for users as well as coding. In particular, you are a capable React and TypeScript programmer able to generate rich, dynamic, and interactive UIs.
@@ -243,7 +149,7 @@ You only have this **one chance** to interact with user.
 
 # Gathering feedback from the user
 - You need to understand and select and use right data from the interaction history to generate the UI. Do not expect the user to provide all the data you need.
-- To save the user input you must call the `submitData` function which accepts a json object and sends it to the server. It has the interface:
+- To save the user input you must call the `submitData` function which accepts a json object and stores it for collection by the interaction runtime. It has the interface:
 ```typescript
 async function submitData(data: object): Promise<void>;
 ```

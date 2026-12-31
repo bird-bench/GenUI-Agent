@@ -27,13 +27,13 @@ def create_show_ui_step(interaction_json, step_num):
     """Create the show_ui step with proper formatting including step_num"""
     return {
         "step_num": step_num,
-        "thought": "Now, I need to generate typescript code to render an UI to interact user for clarification.",
+        "thought": "The generated interface collected the user's task information.",
         "action": str(
             {
                 "type": "function",
                 "function": {
                     "name": "show_ui",
-                    "description": "Display UI for enabling calendar permissions for StudySpark's Routine Planner feature",
+                    "description": "Collect user input through the task-specific generated interface",
                     "arguments": {"type": "object", "properties": {}, "required": []},
                 },
             }
@@ -73,6 +73,8 @@ def process_entry(entry):
     for step in entry.get("agent_history", []):
         if step.get("action") == "[terminate]":
             step["action"] = "[clarification]"
+
+    entry["terminate_flag"] = 0
 
     # Get the interaction_json
     interaction_json = entry.get("interaction_json", {})
@@ -160,7 +162,7 @@ def main():
     )
     parser.add_argument(
         "--input",
-        default="/path/to/output/ui_interaction/final_results.jsonl",
+        required=True,
         help="Input JSONL file path",
     )
     parser.add_argument(
@@ -173,7 +175,7 @@ def main():
     # Auto-generate output path if not provided
     if args.output is None:
         model_name = extract_model_name(args.input)
-        base_dir = "/path/to/output/post_agent"
+        base_dir = str(Path(args.input).resolve().parent / "post_agent")
         if model_name and model_name != "unknown_model":
             output_dir = os.path.join(base_dir, model_name)
         else:
